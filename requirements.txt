@@ -1,0 +1,13 @@
+numpy
+pandas
+geopandas
+fiona
+shapely
+pyproj
+lxml
+rasterio
+requests
+urllib3
+beautifulsoup4
+tqdm
+pyarrow

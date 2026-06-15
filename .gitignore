@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Virtuelle Umgebungen
+venv/
+.env/
+.venv/
+env/
+
+# Rohdaten und Ergebnisse
+Downloads_Bundeslaender/
+input/
+output/
+results/
+
+# Große Geodaten / Ausgabedateien
+*.zip
+*.gml
+*.gml.gz
+*.xml.gz
+*.gpkg
+*.parquet
+*.xlsx
+*.asc
+
+# CSV-Dateien ignorieren, aber Linklisten erlauben
+*.csv
+!requirements/listen/**/*.csv
+
+# Systemdateien
+.DS_Store
+Thumbs.db
