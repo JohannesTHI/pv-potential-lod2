@@ -13,11 +13,20 @@ pv-potential-lod2/
 ├── requirements/
 │   └── listen/
 ├── download_lod2_data.py
+├── Rohdatenextraktor.py
 ├── process_pv_potential.py
 ├── requirements.txt
 ├── .gitignore
 └── README.md
 ```
+
+## Workflow
+
+Die Verarbeitung erfolgt in drei Schritten:
+
+1. **Download** der Rohdaten (`download_lod2_data.py`)
+2. **Bereinigung** der Rohdaten (`Rohdatenextraktor.py`)
+3. **Berechnung** der PV-Potenziale (`process_pv_potential.py`)
 
 ## Skripte
 
@@ -41,6 +50,42 @@ requirements/listen/SH/LOD2_SH_Massendownload.geojson
 ```
 
 Einige Bundesländer wurden nicht vollständig über das Skript automatisiert, da der Download direkt über die jeweiligen Open-Data-Portale durchgeführt werden konnte. Diese Daten müssen anschließend manuell in die gleiche Ordnerstruktur einsortiert werden.
+
+### `Rohdatenextraktor.py`
+
+Dieses Skript bereinigt die heruntergeladenen Rohdaten, bevor sie weiterverarbeitet werden. Dabei werden:
+
+* ZIP-Archive rekursiv entpackt (mit 7-Zip-Fallback für ZIPs, die Python's `zipfile` nicht verarbeiten kann, z. B. bei Deflate64-Kompression)
+* CityGML-Dateien (`.gml`, `.gml.gz`, sowie `.xml`/`.xml.gz` mit CityGML-Inhalt) anhand typischer Tags erkannt und übernommen
+* reine Metadaten, Lizenztexte und sonstiger Junk (z. B. `.meta4`, `.md5`, README/Lizenz-Dateien) aussortiert
+* Wrapper-Verzeichnisse (z. B. `Daten/`, `Rohdaten/`, Jahreszahlen-Ordner) aus der Ordnerstruktur entfernt
+
+Die bereinigten Daten landen je Bundesland in einem eigenen Unterordner mit Suffix `_raw` im Zielverzeichnis.
+
+Die Pfade werden über Umgebungsvariablen konfiguriert:
+
+| Variable | Default | Bedeutung |
+|---|---|---|
+| `RAW_SOURCE_DIR` | `Downloads_Bundeslaender\Roh` | Quellverzeichnis der Rohdaten (Output von `download_lod2_data.py`) |
+| `CLEAN_TARGET_DIR` | `Downloads_Bundeslaender\Clean` | Zielverzeichnis der bereinigten Daten (Input für `process_pv_potential.py`) |
+
+Beispiel für PowerShell:
+
+```powershell
+$env:RAW_SOURCE_DIR="D:\LoD2_Daten\Roh"
+$env:CLEAN_TARGET_DIR="D:\LoD2_Daten\Clean"
+python Rohdatenextraktor.py
+```
+
+Beispiel für Windows CMD:
+
+```cmd
+set RAW_SOURCE_DIR=D:\LoD2_Daten\Roh
+set CLEAN_TARGET_DIR=D:\LoD2_Daten\Clean
+python Rohdatenextraktor.py
+```
+
+Ohne gesetzte Umgebungsvariablen werden die Defaultpfade relativ zum aktuellen Arbeitsverzeichnis verwendet.
 
 ### `process_pv_potential.py`
 
@@ -78,6 +123,14 @@ Beispiel für Windows CMD:
 ```cmd
 set BASE_DOWNLOAD_DIR=D:\LoD2_Daten
 python download_lod2_data.py
+```
+
+## Bereinigung der Rohdaten
+
+Im Anschluss an den Download werden die Rohdaten bereinigt (siehe [`Rohdatenextraktor.py`](#rohdatenextraktorpy)):
+
+```bash
+python Rohdatenextraktor.py
 ```
 
 ## Verarbeitung der LoD2-Daten
